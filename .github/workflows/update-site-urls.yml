@@ -1,0 +1,28 @@
+name: Update site URLs
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  update-urls:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Rewrite host references
+        run: |
+          set -e
+          find . -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' -o -name '*.json' -o -name '*.js' -o -name '*.css' \) -not -path './.git/*' -not -path './.github/*' -print0 | xargs -0 sed -i 's/mohamedaboleila\.github\.io/drmohamedabolela.github.io/g; s|github\.com/mohamedaboleila|github.com/drmohamedabolela|g'
+          echo "changed files:"; git diff --name-only | wc -l
+          echo "remaining old references:"; grep -rl --exclude-dir=.git --exclude-dir=.github 'mohamedaboleila' . || echo none
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q .github/workflows/update-site-urls.yml
+          git add -A
+          git commit -m "Point all site URLs at drmohamedabolela.github.io" || exit 0
+          git push
