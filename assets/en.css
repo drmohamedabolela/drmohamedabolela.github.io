@@ -1,0 +1,8 @@
+/* English (LTR) adjustments: same design, tuned for longer English labels */
+html[lang="en"] .mb-nav{gap:8px;padding:8px 12px}
+html[lang="en"] .mb-nav nav{gap:12px;font-size:15px}
+html[lang="en"] .mb-nav nav a{padding:8px 1px}
+html[lang="en"] .mb-lang{font-size:15px;font-weight:700;color:#1f385f;white-space:nowrap}
+html[lang="en"] .mb-btn{white-space:nowrap}
+html[lang="en"] .mb-hero h1{font-size:40px}
+@media(max-width:900px){html[lang="en"] .mb-nav{flex-wrap:wrap}}
