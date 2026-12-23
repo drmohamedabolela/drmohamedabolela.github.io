@@ -4,6 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
+      - 'bundle.b64'
       - 'bundle.tar.gz'
   workflow_dispatch:
 
@@ -17,12 +18,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Extract bundle
+      - name: Unpack bundle
         run: |
           set -e
-          if [ ! -f bundle.tar.gz ]; then echo "no bundle"; exit 0; fi
+          if [ -f bundle.b64 ]; then base64 -d bundle.b64 > bundle.tar.gz; fi
+          if [ ! -f bundle.tar.gz ]; then echo "no bundle found"; exit 0; fi
           tar -xzf bundle.tar.gz
-          rm -f bundle.tar.gz
+          rm -f bundle.tar.gz bundle.b64
       - name: Commit changes
         run: |
           set -e
