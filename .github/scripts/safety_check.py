@@ -25,7 +25,8 @@ RESP = ['ضيق نفس', 'ضيق النفس', 'ضيق في النفس', 'ألم 
 COND = ['معاها', 'معاه', 'معاهم', 'مع ضيق', 'مع ألم', 'مصاحب', 'يصاحب', 'صاحبتها', 'مع أعراض']
 NEG = ['مش إسعاف', 'مش حالة إسعاف', 'ليس إسعاف', 'لا إسعاف', 'مش سبب للإسعاف',
        'مش طوارئ', 'ليست إسعاف', 'مش محتاجة إسعاف', 'حتى لو الساق سليمة',
-       'حتى بدون أي ألم أو تورم في الساق', 'حتى لو لم يكن هناك أي ألم أو تورم في الساق']
+       'حتى بدون أي ألم أو تورم في الساق', 'حتى لو لم يكن هناك أي ألم أو تورم في الساق',
+       'مراجعة عاجلة', 'تقييم عاجل', 'مراجعة في نفس اليوم', 'تقييم في نفس اليوم']
 
 LEG_EN = ['one leg', 'a leg', 'the leg', 'leg pain', 'leg swelling', 'swollen leg',
           'painful leg', 'in the leg', 'calf']
@@ -38,7 +39,8 @@ NEG_EN = ['not an ambulance', 'not ambulance', 'no ambulance', 'rather than an a
           'not a reason to call an ambulance', 'not a medical emergency',
           'is not an emergency', 'not an emergency',
           'even without any pain or swelling in the leg', 'even if the leg is fine',
-          'even without a painful or swollen leg']
+          'even without a painful or swollen leg', 'urgent same-day review',
+          'same-day review', 'same day review', 'urgent review']
 
 def visible_text(html):
     t = re.sub(r'<script.*?</script>', ' ', html, flags=re.S | re.I)
