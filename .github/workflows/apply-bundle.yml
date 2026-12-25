@@ -1,0 +1,43 @@
+name: Apply content bundle
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'bundle.b64'
+      - 'bundle.tar.gz'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Unpack bundle
+        run: |
+          set -e
+          if [ -f bundle.b64 ]; then base64 -d bundle.b64 > bundle.tar.gz; fi
+          if [ ! -f bundle.tar.gz ]; then echo "no bundle found"; exit 0; fi
+          tar -xzf bundle.tar.gz
+          rm -f bundle.tar.gz bundle.b64
+      - name: Medical safety gate (cosmetic tourism)
+        run: |
+          set -e
+          shopt -s nullglob
+          files=(cosmetic-tourism/*/index.html en/cosmetic-tourism/*/index.html)
+          if [ ${#files[@]} -eq 0 ]; then echo "no cosmetic-tourism pages found"; exit 0; fi
+          python3 tools/check_flags.py "${files[@]}"
+      - name: Commit changes
+        run: |
+          set -e
+          git config user.name "instinct-bot"
+          git config user.email "instinct-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "Apply site content bundle"
+          git push
