@@ -30,8 +30,32 @@ jobs:
           set -e
           shopt -s nullglob
           files=(cosmetic-tourism/*/index.html en/cosmetic-tourism/*/index.html)
-          if [ ${#files[@]} -eq 0 ]; then echo "no cosmetic-tourism pages found"; exit 0; fi
-          python3 tools/check_flags.py "${files[@]}"
+          if [ \${#files[@]} -eq 0 ]; then echo "no cosmetic-tourism pages found"; exit 0; fi
+          python3 tools/check_flags.py "\${files[@]}"
+      - name: Safety gate (single-leg rule)
+        run: |
+          set -e
+          changed=\$(git status --porcelain | awk '{print \$2}' | grep -E '\.html\$' || true)
+          echo "changed html: \${changed:-none}"
+          if [ -n "\$changed" ]; then
+            python3 .github/scripts/safety_check.py \$changed
+          else
+            echo "no html changed; gate skipped"
+          fi
+      - name: Reject bundle if a safety gate failed
+        if: failure()
+        run: |
+          set -e
+          git reset --hard HEAD
+          git clean -fd
+          rm -f bundle.b64 bundle.tar.gz
+          git config user.name "instinct-bot"
+          git config user.email "instinct-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Reject bundle: safety gate failed"
+            git push
+          fi
       - name: Commit changes
         run: |
           set -e
